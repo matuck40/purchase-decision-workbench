@@ -13,8 +13,8 @@ export function Comparison({ request: r, today, chosenId, onChoose }: {
 }) {
   const recurring = r.options.some((o) => o.billing !== "one-time");
   const rows: [string, (o: Option) => ReactNode][] = [
-    ["Price", (o) => `${formatUsd(o.price)} ${PERIOD[o.billing]}`],
-    [recurring ? `Total over ${HORIZON_MONTHS} months` : "Total cost", (o) => <strong>{formatUsd(assess(r, o, today).cost ?? 0)}</strong>],
+    ["Price", (o) => o.price === null ? "Not known yet" : `${formatUsd(o.price)} ${PERIOD[o.billing]}`],
+    [recurring ? `Total over ${HORIZON_MONTHS} months` : "Total cost", (o) => <strong>{formatUsd(assess(r, o, today).cost)}</strong>],
   ];
   if (r.category === "equipment") {
     rows.push(["Delivery if ordered today", (o) =>

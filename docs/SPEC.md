@@ -31,7 +31,9 @@ Recurring costs are always compared, and tested against the limit, over an assum
 - Statuses: Needs decision, Awaiting clarification, With Finance, Approved, Declined.
 - Every approval, decline and clarification needs a reason.
 - A material edit (requirements, or the selected option's supplier, price or terms) reopens an approved, declined or Finance-stage request. Earlier decisions stay in the history with the figures they were based on.
-- Title, requester, free-text notes and unselected options do not reopen a decision.
+- Changing the title, the requester or an unselected option does not reopen a decision. A declined request has no selected option, so changing any option reopens it.
+- A clarification ends when the last missing fact is filled in, or when the manager records the answer.
+- If a missed requirement changes while Finance waits (for example, a longer delay), Finance must ask again instead of approving the old plan.
 
 ## Assumptions about the seeded cases
 
@@ -54,5 +56,5 @@ Supplier integrations, legal review, payments, real permissions, login, supplier
 
 ## Open decisions
 
-- Reopening behaviour and the success metric were proposed by Claude and still need Lucca's confirmation.
+- Proposed by Claude, awaiting Lucca's confirmation: reopening behaviour, the success metric, treating budget and step-free access like a missed deadline, the workshop participants, and the fourth request.
 - Hosting provider.

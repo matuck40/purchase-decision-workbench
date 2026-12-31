@@ -9,9 +9,10 @@ export const HORIZON_MONTHS = 12;
 // Money is compared in whole cents: 0.1 + 0.2 style rounding must not cross a limit.
 const cents = (usd: number) => Math.round(usd * 100);
 
-export const isValidCost = (usd: number) => Number.isFinite(usd) && cents(usd) > 0;
+export const isValidCost = (usd: number | null): usd is number => usd !== null && Number.isFinite(usd) && cents(usd) > 0;
 
-export function formatUsd(usd: number): string {
+export function formatUsd(usd: number | null): string {
+  if (usd === null) return "Not known yet";
   const digits = cents(usd) % 100 === 0 ? 0 : 2;
   return usd.toLocaleString("en-US", {
     style: "currency", currency: "USD", minimumFractionDigits: digits, maximumFractionDigits: digits,

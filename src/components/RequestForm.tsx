@@ -27,7 +27,7 @@ export function RequestForm({ request, onSave, onCancel }: {
   }
 
   const text = (key: "title" | "requester" | "budget", label: string, hint?: string) => (
-    <Field id={key} label={label} hint={hint} error={errors[key]}>
+    <Field id={key} label={label} hint={hint ?? (key === "budget" ? "Leave blank if not known." : undefined)} error={errors[key]}>
       {(p) => <input {...p} value={draft[key]} inputMode={key === "budget" ? "decimal" : undefined} onChange={(e) => set({ [key]: e.target.value })} />}
     </Field>
   );
@@ -40,7 +40,7 @@ export function RequestForm({ request, onSave, onCancel }: {
   return (
     <form ref={form} onSubmit={submit} noValidate className="space-y-6">
       <h2 id="detail-heading" tabIndex={-1} className="text-2xl font-semibold">{request ? `Edit: ${request.title}` : "New request"}</h2>
-      {request && request.status !== "open" && (
+      {request && request.status !== "open" && request.status !== "clarification" && (
         <p className="rounded-md bg-sky-50 p-4 text-sky-950">
           Changing a requirement{request.selection ? ", or the selected option," : " or an option"} returns this request for a new decision. The history is kept.
         </p>
@@ -81,7 +81,7 @@ export function RequestForm({ request, onSave, onCancel }: {
               <Field id={id("supplier")} label="Supplier" error={errors[id("supplier")]}>
                 {(p) => <input {...p} value={o.supplier} onChange={(e) => setOption(o.id, { supplier: e.target.value })} />}
               </Field>
-              <Field id={id("price")} label="Price (USD, delivery included)" error={errors[id("price")]}>
+              <Field id={id("price")} label="Price (USD, delivery included)" hint="Leave blank if not known." error={errors[id("price")]}>
                 {(p) => <input {...p} inputMode="decimal" value={o.price} onChange={(e) => setOption(o.id, { price: e.target.value })} />}
               </Field>
               <Field id={id("billing")} label="Billed">
@@ -92,7 +92,7 @@ export function RequestForm({ request, onSave, onCancel }: {
                 )}
               </Field>
               {draft.category === "equipment" && (
-                <Field id={id("deliveryDays")} label="Days to deliver" error={errors[id("deliveryDays")]}>
+                <Field id={id("deliveryDays")} label="Days to deliver" hint="Leave blank if not known." error={errors[id("deliveryDays")]}>
                   {(p) => <input {...p} inputMode="numeric" value={o.deliveryDays} onChange={(e) => setOption(o.id, { deliveryDays: e.target.value })} />}
                 </Field>
               )}

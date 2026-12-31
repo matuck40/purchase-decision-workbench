@@ -71,6 +71,11 @@ describe("seeded cases", () => {
     expect(run("subscription", "flexible").route).toBe("blocked");
   });
 
+  test("an unknown budget or price blocks approval", () => {
+    expect(run("headsets", "east", { budget: null }).gaps).toEqual(["What is the budget?"]);
+    expect(run("headsets", "east", {}, { price: null }).gaps).toEqual(["What does East cost?"]);
+  });
+
   test("whitespace is not a business need", () => {
     expect(run("headsets", "east", { businessNeed: "   " }).route).toBe("blocked");
   });

@@ -10,9 +10,11 @@ const strings = (o: Fields, keys: string[]) => keys.every((k) => typeof o[k] ===
 const oneOf = (v: unknown, values: string[]) => typeof v === "string" && values.includes(v);
 const ANSWERS = ["yes", "no", "unknown"];
 
+const isKnownOrNull = (v: unknown) => v === null || (typeof v === "number" && isValidCost(v));
+
 const isOption = (v: unknown) =>
   isObject(v) && strings(v, ["id", "supplier", "terms"]) &&
-  typeof v.price === "number" && isValidCost(v.price) &&
+  isKnownOrNull(v.price) &&
   oneOf(v.billing, ["one-time", "monthly", "annual"]) &&
   (v.deliveryDays === null || (typeof v.deliveryDays === "number" && Number.isInteger(v.deliveryDays) && v.deliveryDays >= 0)) &&
   oneOf(v.stepFree, ANSWERS) && oneOf(v.cancellable, ANSWERS);
@@ -37,7 +39,7 @@ function isRequest(v: unknown): v is PurchaseRequest {
     ? isObject(selection) && strings(selection, ["optionId", "reason", "coverPlan"]) && options.some((o) => o.id === selection.optionId)
     : selection === null;
   return (
-    selectionOk && typeof v.budget === "number" && isValidCost(v.budget) &&
+    selectionOk && isKnownOrNull(v.budget) &&
     (v.neededBy === "" || isDate(v.neededBy as string)) &&
     oneOf(v.category, ["equipment", "event", "subscription"]) && oneOf(v.stepFreeRequired, ANSWERS) &&
     oneOf(status, ["open", "clarification", "finance", "approved", "declined"]) &&

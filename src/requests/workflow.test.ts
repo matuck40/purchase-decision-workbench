@@ -63,6 +63,18 @@ describe("deciding", () => {
     expect(errors(waiting, { optionId: "starter" })).not.toEqual([]);
   });
 
+  test("a plan written for another option is not recorded", () => {
+    const sent = ok(seed("equipment"), { optionId: "south", coverPlan: "Lend a laptop until North arrives." });
+    expect(sent.selection?.coverPlan).toBe("");
+    expect(sent.history[0].coverPlan).toBeUndefined();
+  });
+
+  test("a plan does not cover a delay that grew while Finance waited", () => {
+    const sent = ok(seed("equipment"), { optionId: "north", coverPlan: "Lend a laptop for 7 days." });
+    expect(ok(sent, { actor: "finance" }).status).toBe("approved");
+    expect(errors(sent, { actor: "finance" }, new Date(2027, 0, 24, 10))).toHaveLength(1);
+  });
+
   test("Finance cannot approve an option that became late while it waited", () => {
     const sent = ok(seed("equipment"), { optionId: "south" });
     expect(errors(sent, { actor: "finance" }, new Date(2027, 0, 9, 10))).toHaveLength(1);
@@ -83,6 +95,30 @@ describe("editing", () => {
     const approved = ok(seed("headsets"), { optionId: "east" });
     expect(applyEdit(approved, { ...approved, budget: 100 }, NOW).status).toBe("open");
     expect(applyEdit(approved, { ...approved, options: approved.options.slice(1) }, NOW).status).toBe("open");
+  });
+
+  test.each<[string, Partial<PurchaseRequest>, object]>([
+    ["supplier", {}, { supplier: "Eastern" }],
+    ["terms", {}, { terms: "No warranty" }],
+    ["delivery", {}, { deliveryDays: 5 }],
+    ["unknown price", {}, { price: null }],
+    ["date", { neededBy: "2027-02-01" }, {}],
+    ["business need", { businessNeed: "Something else" }, {}],
+  ])("a changed %s reopens approved, Finance-stage and declined requests", (_, change, optionChange) => {
+    const edit = (r: PurchaseRequest) =>
+      applyEdit(r, { ...r, ...change, options: r.options.map((o) => (o.id === "east" ? { ...o, ...optionChange } : o)) }, NOW).status;
+    const overLimit = { ...withPrice(seed("headsets"), "east", 1200), budget: 2000 };
+    const states = [ok(seed("headsets"), { optionId: "east" }), ok(overLimit, { optionId: "east" }), ok(seed("headsets"), { kind: "decline" })];
+    expect(states.map((r) => r.status)).toEqual(["approved", "finance", "declined"]);
+    expect(states.map(edit)).toEqual(["open", "open", "open"]);
+  });
+
+  test("an edit that answers no missing fact does not count as the clarification", () => {
+    const waiting = ok(seed("headsets"), { kind: "clarify", reason: "Is one spare enough?" });
+    const r = applyEdit(waiting, withPrice(waiting, "west", 330), NOW);
+    expect([r.status, r.history[0].action]).toEqual(["clarification", "Edited"]);
+    const answered = reopen(r, "No, two are needed.", NOW);
+    expect(answered.ok && answered.request.status).toBe("open");
   });
 
   test("a title or an unselected option does not reopen", () => {

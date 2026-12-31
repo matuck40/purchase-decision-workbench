@@ -8,7 +8,7 @@ export type Answer = "yes" | "no" | "unknown";
 export type Option = {
   id: string;
   supplier: string;
-  price: number; // USD per billing period, delivery included
+  price: number | null; // USD per billing period, delivery included; null = not known yet
   billing: Billing;
   deliveryDays: number | null; // null = not stated
   stepFree: Answer;
@@ -47,7 +47,7 @@ export type PurchaseRequest = {
   requester: string;
   category: Category;
   businessNeed: string; // "" = not known yet
-  budget: number;
+  budget: number | null; // null = not known yet
   neededBy: string; // YYYY-MM-DD, "" = not known yet
   participantNeeds: string; // events only
   stepFreeRequired: Answer; // events only

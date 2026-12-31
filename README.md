@@ -30,7 +30,7 @@ The app opens with four seeded requests. No login or setup is needed. **Reset de
 - **Requirements** are the date, the budget, and step-free access when needed. A cheaper option that misses one stays visible and can be chosen, with a written plan for the gap.
 - **Non-refundable terms** are shown as a caution. They do not escalate on their own.
 - **Recurring costs** are compared over an assumed 12 months, so $100 a month counts as $1,200.
-- **Reopening:** changing a requirement, or the selected option's supplier, price or terms, withdraws the decision. Titles, requester names and unselected options do not.
+- **Reopening:** changing a requirement, or the selected option's supplier, price or terms, withdraws the decision. Titles, requester names and unselected options do not. A declined request has no selected option, so changing any option reopens it.
 
 **The important trade-off.** The $999 limit is strict: all three requests from the brief go to Finance. That is more review effort in exchange for more control. The limit is one constant in `src/requests/policy.ts`.
 

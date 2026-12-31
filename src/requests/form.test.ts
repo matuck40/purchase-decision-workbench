@@ -22,8 +22,23 @@ describe("form", () => {
   test("an empty form reports each required field", () => {
     const result = parseDraft(emptyDraft(), null, "x");
     expect(result.ok ? [] : Object.keys(result.errors)).toEqual([
-      "title", "requester", "budget", "option-1.supplier", "option-1.price", "option-2.supplier", "option-2.price",
+      "title", "requester", "option-1.supplier", "option-2.supplier",
     ]);
+  });
+});
+
+describe("unknown and hidden fields", () => {
+  const draft = toDraft(seeds[0]);
+  test("a blank budget or price is saved as unknown; a bad one is refused", () => {
+    const blank = parseDraft({ ...draft, budget: " ", options: [{ ...draft.options[0], price: "" }] }, null, "x");
+    expect(blank.ok && [blank.request.budget, blank.request.options[0].price]).toEqual([null, null]);
+    expect(blank.ok && parseSaved(serialize([blank.request]))).toEqual(blank.ok && [blank.request]);
+    expect(parseDraft({ ...draft, budget: "0" }, null, "x").ok).toBe(false);
+  });
+  test("a delivery value hidden by the request type cannot block saving", () => {
+    const options = [{ ...draft.options[0], deliveryDays: "2 weeks" }];
+    expect(parseDraft({ ...draft, options }, null, "x").ok).toBe(false);
+    expect(parseDraft({ ...draft, category: "event", options }, null, "x").ok).toBe(true);
   });
 });
 

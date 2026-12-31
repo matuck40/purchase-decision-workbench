@@ -23,9 +23,9 @@ export const emptyDraft = (): Draft => ({
 });
 
 export const toDraft = (r: PurchaseRequest): Draft => ({
-  title: r.title, requester: r.requester, category: r.category, businessNeed: r.businessNeed, budget: String(r.budget),
+  title: r.title, requester: r.requester, category: r.category, businessNeed: r.businessNeed, budget: String(r.budget ?? ""),
   neededBy: r.neededBy, participantNeeds: r.participantNeeds, stepFreeRequired: r.stepFreeRequired, toolOverlap: r.toolOverlap,
-  options: r.options.map((o) => ({ ...o, price: String(o.price), deliveryDays: o.deliveryDays === null ? "" : String(o.deliveryDays) })),
+  options: r.options.map((o) => ({ ...o, price: String(o.price ?? ""), deliveryDays: o.deliveryDays === null ? "" : String(o.deliveryDays) })),
 });
 
 /** "1,250.50" or "$1250.5" → a number; anything ambiguous or not above zero → null. */
@@ -36,7 +36,7 @@ export function parseUsd(text: string): number | null {
   return isValidCost(value) && value <= 10_000_000 ? value : null;
 }
 
-const COST_ERROR = "Enter an amount above zero, such as 1250 or 1,250.50.";
+const COST_ERROR = "Enter an amount above zero, such as 1250 or 1,250.50, or leave blank if unknown.";
 
 export type Parsed = { ok: true; request: PurchaseRequest } | { ok: false; errors: FormErrors };
 
@@ -46,23 +46,24 @@ export function parseDraft(d: Draft, base: PurchaseRequest | null, newId: string
   if (!d.title.trim()) errors.title = "Enter a title.";
   if (!d.requester.trim()) errors.requester = "Enter who is asking.";
   const budget = parseUsd(d.budget);
-  if (budget === null) errors.budget = COST_ERROR;
+  if (d.budget.trim() && budget === null) errors.budget = COST_ERROR;
   if (d.neededBy && !isDate(d.neededBy)) errors.neededBy = "Enter a valid date.";
   if (!d.options.length) errors.options = "Add at least one option.";
 
   const options = d.options.map((o): Option => {
     const price = parseUsd(o.price);
-    const days = o.deliveryDays.trim();
+    // Only equipment shows this field, so only equipment may be stopped by it.
+    const days = d.category === "equipment" ? o.deliveryDays.trim() : "";
     if (!o.supplier.trim()) errors[`${o.id}.supplier`] = "Enter a supplier.";
-    if (price === null) errors[`${o.id}.price`] = COST_ERROR;
+    if (o.price.trim() && price === null) errors[`${o.id}.price`] = COST_ERROR;
     if (days && !/^\d{1,3}$/.test(days)) errors[`${o.id}.deliveryDays`] = "Enter whole days from 0 to 999, or leave blank if unknown.";
     return {
-      id: o.id, supplier: o.supplier.trim(), price: price ?? 0, billing: o.billing, deliveryDays: days ? Number(days) : null,
+      id: o.id, supplier: o.supplier.trim(), price, billing: o.billing, deliveryDays: days ? Number(days) : null,
       stepFree: o.stepFree, cancellable: o.cancellable, terms: o.terms.trim(),
     };
   });
 
-  if (Object.keys(errors).length || budget === null) return { ok: false, errors };
+  if (Object.keys(errors).length) return { ok: false, errors };
   return {
     ok: true,
     request: {

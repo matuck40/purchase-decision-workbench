@@ -13,7 +13,7 @@ export function RequestDetail({ request: r, today, onChange, onEdit }: {
 
   const facts: [string, string][] = [
     ["Business need", r.businessNeed],
-    ["Budget", formatUsd(r.budget)],
+    ["Budget", r.budget === null ? "" : formatUsd(r.budget)],
     [r.category === "event" ? "Event date" : "Needed by", r.neededBy && formatDate(r.neededBy)],
   ];
   if (r.category === "event") {

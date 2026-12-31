@@ -46,16 +46,23 @@ export function decide(r: PurchaseRequest, d: Decision, now: Date): Result {
   if (!option) return fail("Select an option to approve.", ...errors);
 
   const result = assess(r, option, localDate(now));
-  const coverPlan = (d.actor === "finance" ? r.selection?.coverPlan : d.coverPlan)?.trim() ?? "";
-  if (result.gaps.length || result.cost === null) errors.push("Approval needs the missing information first.");
-  else if (result.unmet.length && !coverPlan) {
-    errors.push(
-      d.actor === "manager"
-        ? "Explain how the team will manage the missed requirement."
-        : `${option.supplier} now misses a requirement (${result.unmet.join(", ")}). Ask the manager to clarify.`,
-    );
+  // A plan only counts for a requirement this option misses.
+  const written = d.actor === "finance" ? r.selection?.coverPlan : d.coverPlan;
+  const coverPlan = result.unmet.length ? (written?.trim() ?? "") : "";
+  if (result.gaps.length || result.cost === null || r.budget === null) {
+    return fail("Approval needs the missing information first.", ...errors);
   }
-  if (errors.length || result.cost === null) return fail(...errors);
+  if (d.actor === "manager" && result.unmet.length && !coverPlan) {
+    errors.push("Explain how the team will manage the missed requirement.");
+  }
+  if (d.actor === "finance") {
+    // Time passes while Finance waits: the manager's plan covered what was missed on that day.
+    const sent = r.history.find((e) => e.snapshot)?.snapshot?.unmet ?? [];
+    if (result.unmet.length && result.unmet.join() !== sent.join()) {
+      errors.push(`This changed since it was sent to you. ${option.supplier}: ${result.unmet.join(", ").toLowerCase()}. Ask the manager to clarify.`);
+    }
+  }
+  if (errors.length) return fail(...errors);
 
   const snapshot: Snapshot = {
     supplier: option.supplier, cost: result.cost, budget: r.budget, neededBy: r.neededBy, unmet: result.unmet,
@@ -142,8 +149,10 @@ export function applyEdit(before: PurchaseRequest, edited: PurchaseRequest, now:
   // Workflow fields always come from the stored request, never from the form.
   const next = { ...edited, status: before.status, selection: before.selection };
   const reason = [...material, ...minor].join("; ");
-  const stillUnanswered = before.status === "clarification" && requestGaps(next).length > 0;
-  if (before.status === "open" || !material.length || stillUnanswered) {
+  // Only filling in the last missing fact answers a clarification. Other questions need a written answer.
+  const answered = requestGaps(before).length > 0 && requestGaps(next).length === 0;
+  const stillWaiting = before.status === "clarification" && !answered;
+  if (before.status === "open" || !material.length || stillWaiting) {
     return { ...next, history: record(before, now, { actor: "manager", action: "Edited", reason }) };
   }
   const action = before.status === "clarification" ? "Clarified" : "Reopened by an edit";

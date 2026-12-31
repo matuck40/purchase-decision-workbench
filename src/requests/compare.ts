@@ -1,5 +1,5 @@
 import type { PurchaseRequest } from "./model";
-import { assess, breakEvenMonths, formatUsd, HORIZON_MONTHS, requestGaps } from "./policy";
+import { assess, breakEvenMonths, formatUsd, HORIZON_MONTHS, isValidCost, requestGaps } from "./policy";
 
 /** Plain sentences describing the trade-off. Facts and arithmetic only, no score. */
 export function compareOptions(r: PurchaseRequest, today: string): string[] {
@@ -22,6 +22,8 @@ export function compareOptions(r: PurchaseRequest, today: string): string[] {
         if (gap < 0) {
           const why = k.unmet.length ? k.unmet.join(", ").toLowerCase() : "some of its details are unknown";
           lines.push(`${k.option.supplier} costs ${formatUsd(-gap)} less, but: ${why}.`);
+        } else if (gap === 0 && k.clear && k !== best) {
+          lines.push(`${k.option.supplier} costs the same and also meets every requirement. Compare delivery and terms.`);
         } else if (gap > 0 && k.clear) {
           lines.push(`${k.option.supplier} costs ${formatUsd(gap)} more and also meets every requirement. Check whether its delivery or terms are worth that.`);
         }
@@ -31,7 +33,7 @@ export function compareOptions(r: PurchaseRequest, today: string): string[] {
 
   const monthly = r.options.find((o) => o.billing === "monthly");
   const annual = r.options.find((o) => o.billing === "annual");
-  if (monthly && annual) {
+  if (monthly && annual && isValidCost(monthly.price) && isValidCost(annual.price)) {
     const months = breakEvenMonths(monthly.price, annual.price);
     lines.push(
       months === null

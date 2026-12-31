@@ -37,7 +37,7 @@ export function RequestList({ requests, currentId }: { requests: PurchaseRequest
               <a href={`#${r.id}`} aria-current={r.id === currentId ? "page" : undefined} className="block px-3 py-3 hover:bg-white aria-[current]:bg-white aria-[current]:shadow-[inset_4px_0_0_var(--color-teal-800)]">
                 <span className="block font-medium wrap-anywhere">{r.title}</span>
                 <span className="mt-1 flex items-center justify-between gap-2 text-sm text-slate-600">
-                  Budget {formatUsd(r.budget)} <StatusBadge status={r.status} />
+                  {r.budget === null ? "Budget not known" : `Budget ${formatUsd(r.budget)}`} <StatusBadge status={r.status} />
                 </span>
               </a>
             </li>
