@@ -51,7 +51,7 @@ export function Field({ id, label, hint, error, children }: {
 }
 
 export const ErrorList = ({ errors }: { errors: string[] }) => (
-  <div role="alert">
+  <div role="alert" id="decision-errors" tabIndex={-1}>
     {errors.length > 0 && (
       <ul className="rounded-md border border-red-700 bg-red-50 px-4 py-3 text-red-900">
         {errors.map((e) => <li key={e}>{e}</li>)}

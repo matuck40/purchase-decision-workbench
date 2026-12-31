@@ -33,8 +33,8 @@ export function Workbench() {
   const view = creating ? "new" : request ? `${request.id}:${editing}` : "";
   const previousView = useRef("");
   useEffect(() => {
-    if (view && view !== previousView.current && document.activeElement !== messageBox.current) {
-      document.getElementById("detail-heading")?.focus();
+    if (view !== previousView.current && document.activeElement !== messageBox.current) {
+      document.getElementById(view ? "detail-heading" : "request-list")?.focus();
     }
     previousView.current = view;
   }, [view]);
@@ -51,7 +51,7 @@ export function Workbench() {
     setEditingId(null);
     if (!request) {
       save(edited, "Request created.");
-      window.location.hash = edited.id;
+      window.location.replace(`#${edited.id}`); // Back should not return to an empty form
       return;
     }
     const next = applyEdit(request, edited, new Date());
@@ -85,7 +85,7 @@ export function Workbench() {
       {store.recovered && <p role="alert" className="mt-4 rounded-md bg-amber-50 p-4 text-amber-950">The saved data could not be read, so the demo data was loaded. A copy of the old data was kept in browser storage.</p>}
 
       <div className="mt-6 gap-10 lg:grid lg:grid-cols-[21rem_minmax(0,1fr)]">
-        <div className={open ? "hidden lg:block" : ""}><RequestList requests={store.requests} currentId={hash} /></div>
+        <div className={open ? "hidden lg:block" : ""}><RequestList requests={store.requests} currentId={hash} onOpen={() => setEditingId(null)} /></div>
         <main className={open ? "" : "mt-8 lg:mt-0"}>
           {open && <a href="#" className="mb-4 inline-block py-2 font-medium text-teal-900 underline lg:hidden">All requests</a>}
           <div ref={messageBox} tabIndex={-1} role="status">

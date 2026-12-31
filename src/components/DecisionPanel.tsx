@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { flushSync } from "react-dom";
 import type { PurchaseRequest } from "@/requests/model";
 import { assess, requestGaps } from "@/requests/policy";
 import { decide, reopen, type Decision, type Result } from "@/requests/workflow";
@@ -14,7 +15,18 @@ export function DecisionPanel({ request: r, today, chosenId, onChange, onEdit }:
   const [coverPlan, setCoverPlan] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
 
-  const finish = (result: Result) => (result.ok ? onChange(result.request) : setErrors(result.errors));
+  // Errors describe one attempt: choosing another option makes them out of date.
+  const [errorsFor, setErrorsFor] = useState(chosenId);
+  if (errorsFor !== chosenId) {
+    setErrorsFor(chosenId);
+    setErrors([]);
+  }
+
+  function finish(result: Result) {
+    if (result.ok) return onChange(result.request);
+    flushSync(() => setErrors(result.errors));
+    document.getElementById("decision-errors")?.focus();
+  }
   const submit = (actor: Decision["actor"], kind: Decision["kind"]) =>
     finish(decide(r, { actor, kind, optionId: chosenId, reason, coverPlan }, new Date()));
 
@@ -22,7 +34,7 @@ export function DecisionPanel({ request: r, today, chosenId, onChange, onEdit }:
   const result = option && assess(r, option, today);
   const reasonField = (label: string, hint?: string) => (
     <Field id="reason" label={label} hint={hint}>
-      {(p) => <textarea {...p} rows={3} value={reason} onChange={(e) => setReason(e.target.value)} />}
+      {(p) => <textarea {...p} rows={3} value={reason} onChange={(e) => { setReason(e.target.value); setErrors([]); }} />}
     </Field>
   );
 
@@ -49,7 +61,7 @@ export function DecisionPanel({ request: r, today, chosenId, onChange, onEdit }:
         )}
         {result && result.unmet.length > 0 && !blocked && (
           <Field id="cover" label="How will the team manage the missed requirement?" hint={`${option?.supplier}: ${result.unmet.join(", ")}. Required for approval.`}>
-            {(p) => <textarea {...p} rows={2} value={coverPlan} onChange={(e) => setCoverPlan(e.target.value)} />}
+            {(p) => <textarea {...p} rows={2} value={coverPlan} onChange={(e) => { setCoverPlan(e.target.value); setErrors([]); }} />}
           </Field>
         )}
         {reasonField("Reason or question", "Recorded with your decision. Say why this option, or what you still need to know.")}

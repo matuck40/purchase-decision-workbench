@@ -39,15 +39,15 @@ export function Comparison({ request: r, today, chosenId, onChoose }: {
     <section aria-labelledby="compare-heading">
       <h3 id="compare-heading" className="text-xl font-semibold">Compare options</h3>
       <div className="mt-3 overflow-x-auto rounded-md border border-slate-300 bg-white" tabIndex={0} role="group" aria-labelledby="compare-heading">
-        <table className={`w-full border-collapse text-left align-top text-sm sm:text-base ${r.options.length > 2 ? "min-w-xl" : ""}`}>
+        <table className={`w-full border-collapse text-left align-top text-sm sm:text-base ${r.options.length > 2 ? "min-w-xl" : "table-fixed"}`}>
           <thead>
             <tr>
               <th scope="col" className="w-1/4 p-2 sm:p-3 text-sm font-medium text-slate-600">Option</th>
               {r.options.map((o) => (
-                <th key={o.id} scope="col" className={`p-2 text-base sm:p-3 sm:text-lg ${o.id === chosenId ? "bg-teal-50" : ""}`}>
+                <th key={o.id} scope="col" className={`p-2 text-base wrap-anywhere sm:p-3 sm:text-lg ${o.id === chosenId ? "bg-teal-50" : ""}`}>
                   {onChoose ? (
                     <label className="flex min-h-8 cursor-pointer items-center gap-2">
-                      <input type="radio" name="option" className="size-5 accent-teal-800" checked={o.id === chosenId} onChange={() => onChoose(o.id)} />
+                      <input type="radio" name="option" className="size-5 shrink-0 accent-teal-800" checked={o.id === chosenId} onChange={() => onChoose(o.id)} />
                       {o.supplier}
                     </label>
                   ) : (
@@ -62,7 +62,7 @@ export function Comparison({ request: r, today, chosenId, onChoose }: {
               <tr key={label} className="border-t border-slate-200">
                 <th scope="row" className="p-2 align-top text-sm sm:p-3 font-medium text-slate-600">{label}</th>
                 {r.options.map((o) => (
-                  <td key={o.id} className={`p-2 align-top wrap-break-word sm:p-3 ${o.id === chosenId ? "bg-teal-50" : ""}`}>{cell(o)}</td>
+                  <td key={o.id} className={`p-2 align-top wrap-anywhere sm:p-3 ${o.id === chosenId ? "bg-teal-50" : ""}`}>{cell(o)}</td>
                 ))}
               </tr>
             ))}

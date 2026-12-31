@@ -108,12 +108,15 @@ export function RequestForm({ request, onSave, onCancel }: {
                 {(p) => <input {...p} value={o.terms} onChange={(e) => setOption(o.id, { terms: e.target.value })} />}
               </Field>
             </div>
-            <Button className="mt-4" aria-label={`Remove option ${i + 1}`} onClick={() => set({ options: draft.options.filter((x) => x.id !== o.id) })}>Remove</Button>
+            <Button className="mt-4" aria-label={`Remove option ${i + 1}`} onClick={() => {
+              set({ options: draft.options.filter((x) => x.id !== o.id) });
+              document.getElementById("add-option")?.focus();
+            }}>Remove</Button>
           </fieldset>
         );
       })}
       {errors.options && !draft.options.length && <p data-invalid tabIndex={-1} className="font-medium text-red-800">{errors.options}</p>}
-      <Button onClick={() => set({ options: [...draft.options, emptyOption(crypto.randomUUID())] })}>Add another option</Button>
+      <Button id="add-option" onClick={() => set({ options: [...draft.options, emptyOption(crypto.randomUUID())] })}>Add another option</Button>
       <div className="flex flex-wrap gap-3 border-t border-slate-300 pt-5">
         <Button type="submit" look="primary">Save request</Button>
         <Button onClick={onCancel}>Cancel</Button>

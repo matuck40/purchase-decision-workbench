@@ -3,7 +3,7 @@ import type { PurchaseRequest, Status } from "@/requests/model";
 import { formatUsd } from "@/requests/policy";
 import { Button, INPUT, STATUS_LABEL, StatusBadge } from "./ui";
 
-export function RequestList({ requests, currentId }: { requests: PurchaseRequest[]; currentId: string }) {
+export function RequestList({ requests, currentId, onOpen }: { requests: PurchaseRequest[]; currentId: string; onOpen: () => void }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<Status | "all">("all");
   const words = query.trim().toLowerCase();
@@ -12,10 +12,10 @@ export function RequestList({ requests, currentId }: { requests: PurchaseRequest
     [r.title, r.requester, ...r.options.map((o) => o.supplier)].join(" ").toLowerCase().includes(words));
 
   return (
-    <nav aria-label="Purchase requests" className="space-y-4">
+    <nav id="request-list" tabIndex={-1} aria-label="Purchase requests" className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <label className="text-sm font-medium">Search
-          <input type="search" className={INPUT} value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input id="search" type="search" className={INPUT} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
         <label className="text-sm font-medium">Status
           <select className={INPUT} value={status} onChange={(e) => setStatus(e.target.value as Status | "all")}>
@@ -28,13 +28,13 @@ export function RequestList({ requests, currentId }: { requests: PurchaseRequest
       {shown.length === 0 ? (
         <div className="space-y-3">
           <p>{requests.length ? "No requests match this search and status." : "There are no requests yet."}</p>
-          {requests.length > 0 && <Button onClick={() => { setQuery(""); setStatus("all"); }}>Clear filters</Button>}
+          {requests.length > 0 && <Button onClick={() => { setQuery(""); setStatus("all"); document.getElementById("search")?.focus(); }}>Clear filters</Button>}
         </div>
       ) : (
         <ul className="divide-y divide-slate-300 border-y border-slate-300">
           {shown.map((r) => (
             <li key={r.id}>
-              <a href={`#${r.id}`} aria-current={r.id === currentId ? "page" : undefined} className="block px-3 py-3 hover:bg-white aria-[current]:bg-white aria-[current]:shadow-[inset_4px_0_0_var(--color-teal-800)]">
+              <a href={`#${r.id}`} onClick={onOpen} aria-current={r.id === currentId ? "page" : undefined} className="block px-3 py-3 hover:bg-white aria-[current]:bg-white aria-[current]:shadow-[inset_4px_0_0_var(--color-teal-800)]">
                 <span className="block font-medium wrap-anywhere">{r.title}</span>
                 <span className="mt-1 flex items-center justify-between gap-2 text-sm text-slate-600">
                   {r.budget === null ? "Budget not known" : `Budget ${formatUsd(r.budget)}`} <StatusBadge status={r.status} />
