@@ -67,6 +67,8 @@ No environment variables or API keys are needed.
 
 Automated tests cover the $999 / $999.01 boundary, on time / one day late, on budget / one cent over, invalid costs, missing information, the 12-month comparison, who may act at each stage, reopening, and saved data.
 
+An AI agent also ran the local production build in Chrome, at desktop and phone width: the walkthrough with reloads, invalid prices, the limit boundary, no results, keyboard-only approval and unreadable saved data. This does not replace the checklist below, which is for a person to run on the deployed app.
+
 Manual checklist:
 
 - [ ] Work through the five walkthrough steps, reloading after each decision.

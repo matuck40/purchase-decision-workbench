@@ -26,6 +26,10 @@
 - Extending the late-delivery condition to budget and step-free access.
 - The workshop participants, the fourth seeded request, the reopening rules and the success metric.
 
+**Checked by AI agents (not by Lucca)**
+- A code reviewer found 9 problems, for example a cover plan written for one supplier being recorded with another. All were fixed.
+- A browser tester passed all 10 checks and found 4 minor problems, such as outdated error messages. All were fixed.
+
 **Changed or rejected by Lucca**
 - To be filled in by Lucca.
 
