@@ -42,7 +42,7 @@ export function Comparison({ request: r, today, chosenId, onChoose }: {
         <table className={`w-full border-collapse text-left align-top text-sm sm:text-base ${r.options.length > 2 ? "min-w-xl" : "table-fixed"}`}>
           <thead>
             <tr>
-              <th scope="col" className="w-1/4 p-2 sm:p-3 text-sm font-medium text-slate-600">Option</th>
+              <th scope="col" className="w-[32%] p-2 sm:w-1/4 sm:p-3 text-sm font-medium text-slate-600">Option</th>
               {r.options.map((o) => (
                 <th key={o.id} scope="col" className={`p-2 text-base wrap-anywhere sm:p-3 sm:text-lg ${o.id === chosenId ? "bg-teal-50" : ""}`}>
                   {onChoose ? (
